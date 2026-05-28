@@ -1,0 +1,387 @@
+<!doctype html>
+<html class="light" lang="id">
+  <head>
+    <meta charset="utf-8">
+    <meta content="width=device-width, initial-scale=1.0" name="viewport">
+    <title>watcher_v1</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link rel="icon" type="image/x-icon" href="screen.png">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Anybody:wght@800;900&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
+    <script id="tailwind-config">
+    
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              "on-error": "#ffffff",
+              "surface-container-low": "#f3f3f3",
+              "tertiary-container": "#dddddd",
+              "on-error-container": "#93000a",
+              "inverse-on-surface": "#f1f1f1",
+              "tertiary-fixed": "#e3e2e2",
+              "surface-container-highest": "#e2e2e2",
+              "primary-fixed-dim": "#2ae500",
+              "surface-tint": "#106e00",
+              "secondary-container": "#d83900",
+              "on-surface-variant": "#3c4b35",
+              "surface-container-lowest": "#ffffff",
+              "inverse-primary": "#2ae500",
+              "surface": "#f9f9f9",
+              "secondary-fixed-dim": "#ffb5a0",
+              "on-tertiary": "#ffffff",
+              "error-container": "#ffdad6",
+              "surface-container-high": "#e8e8e8",
+              "surface-bright": "#f9f9f9",
+              "on-tertiary-container": "#606161",
+              "on-background": "#1b1b1b",
+              "on-secondary-fixed-variant": "#872000",
+              "error": "#ba1a1a",
+              "on-tertiary-fixed-variant": "#464747",
+              "primary-fixed": "#79ff5b",
+              "primary-container": "#39ff14",
+              "on-secondary-container": "#fffbff",
+              "on-surface": "#1b1b1b",
+              "secondary": "#ad2c00",
+              "on-primary-fixed-variant": "#095300",
+              "surface-dim": "#dadada",
+              "on-secondary-fixed": "#3b0900",
+              "tertiary-fixed-dim": "#c6c6c6",
+              "primary": "#106e00",
+              "on-primary": "#ffffff",
+              "surface-container": "#eeeeee",
+              "secondary-fixed": "#ffdbd1",
+              "background": "#f9f9f9",
+              "inverse-surface": "#303030",
+              "tertiary": "#5d5e5f",
+              "surface-variant": "#e2e2e2",
+              "on-tertiary-fixed": "#1a1c1c",
+              "outline-variant": "#baccb0",
+              "on-primary-fixed": "#022100",
+              "outline": "#6b7c63",
+              "on-primary-container": "#107100",
+              "on-secondary": "#ffffff"
+            },
+            borderRadius: {
+              DEFAULT: "0.25rem",
+              lg: "0.5rem",
+              xl: "0.75rem",
+              full: "9999px"
+            },
+            spacing: {
+              "shadow-offset": "10px",
+              "border-thick": "4px",
+              "gutter-asym": "21px",
+              "border-heavy": "8px",
+              "margin-raw": "40px"
+            },
+            fontFamily: {
+              "headline-lg-mobile": ["Anybody"],
+              "label-mono": ["Courier Prime"],
+              "display-xl": ["Anybody"],
+              "body-md": ["Courier Prime"],
+              "headline-lg": ["Anybody"]
+            },
+            fontSize: {
+              "headline-lg-mobile": ["48px", { lineHeight: "44px", fontWeight: "800" }],
+              "label-mono": ["14px", { lineHeight: "14px", fontWeight: "700" }],
+              "display-xl": ["120px", { lineHeight: "100px", letterSpacing: "-0.05em", fontWeight: "900" }],
+              "body-md": ["16px", { lineHeight: "24px", fontWeight: "400" }],
+              "headline-lg": ["64px", { lineHeight: "60px", letterSpacing: "-0.02em", fontWeight: "800" }]
+            }
+          }
+        }
+      };
+    </script>
+    <style>
+      body {
+        background-color: #cccccc;
+        background-image: linear-gradient(0deg, transparent 24%, rgba(0, 0, 0, 0.05) 25%, rgba(0, 0, 0, 0.05) 26%, transparent 27%, transparent 74%, rgba(0, 0, 0, 0.05) 75%, rgba(0, 0, 0, 0.05) 76%, transparent 77%, transparent),
+          linear-gradient(90deg, transparent 24%, rgba(0, 0, 0, 0.05) 25%, rgba(0, 0, 0, 0.05) 26%, transparent 27%, transparent 74%, rgba(0, 0, 0, 0.05) 75%, rgba(0, 0, 0, 0.05) 76%, transparent 77%, transparent);
+        background-size: 50px 50px;
+        overflow-x: hidden;
+      }
+
+      body[data-status="offline"] {
+        background-color: #0f0f0f;
+        background-image: linear-gradient(0deg, transparent 24%, rgba(255, 255, 255, 0.06) 25%, rgba(255, 255, 255, 0.06) 26%, transparent 27%, transparent 74%, rgba(255, 255, 255, 0.06) 75%, rgba(255, 255, 255, 0.06) 76%, transparent 77%, transparent),
+          linear-gradient(90deg, transparent 24%, rgba(255, 255, 255, 0.06) 25%, rgba(255, 255, 255, 0.06) 26%, transparent 27%, transparent 74%, rgba(255, 255, 255, 0.06) 75%, rgba(255, 255, 255, 0.06) 76%, transparent 77%, transparent);
+      }
+
+      .brutal-border {
+        border: 4px solid #1b1b1b;
+      }
+
+      .brutal-shadow {
+        box-shadow: 10px 10px 0px 0px #1b1b1b;
+      }
+
+      .brutal-shadow-hover:hover {
+        box-shadow: 6px 6px 0px 0px #1b1b1b;
+        transform: translate(4px, 4px);
+      }
+
+      .brutal-shadow-active:active {
+        box-shadow: 0px 0px 0px 0px #1b1b1b;
+        transform: translate(10px, 10px);
+      }
+
+      .glitch-text {
+        position: relative;
+      }
+
+      .glitch-text::before,
+      .glitch-text::after {
+        content: attr(data-text);
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: inherit;
+      }
+
+      .glitch-text::before {
+        left: 4px;
+        text-shadow: -2px 0 red;
+        animation: glitch-anim-1 2s infinite linear alternate-reverse;
+      }
+
+      .glitch-text::after {
+        left: -4px;
+        text-shadow: -2px 0 blue;
+        animation: glitch-anim-2 3s infinite linear alternate-reverse;
+      }
+
+      .status-dot {
+        width: 12px;
+        height: 12px;
+        border-radius: 999px;
+        border: 2px solid #1b1b1b;
+        background: #5d5e5f;
+        display: inline-block;
+      }
+
+      #status-container {
+        background: #e3e2e2;
+        transition: background 200ms ease, color 200ms ease;
+      }
+
+      body[data-status="online"] #status-container {
+        background: #39ff14;
+        color: #1b1b1b;
+      }
+
+      body[data-status="offline"] #status-container {
+        background: #d83900;
+        color: #ffffff;
+      }
+
+      body[data-status="offline"] #status-container .text-on-surface,
+      body[data-status="offline"] #status-container .text-on-surface-variant,
+      body[data-status="offline"] #status-container .text-on-primary-container {
+        color: #ffffff;
+      }
+
+      body[data-status="offline"] #status-container .border-on-surface {
+        border-color: #ffffff;
+      }
+
+      body[data-status="offline"] #status-container .status-dot {
+        border-color: #ffffff;
+      }
+
+      body[data-status="offline"] .outage-dim {
+        filter: grayscale(1) brightness(0.7);
+        opacity: 0.55;
+      }
+
+      body[data-status="online"] .status-dot {
+        background: #39ff14;
+      }
+
+      body[data-status="offline"] .status-dot {
+        background: #ad2c00;
+      }
+
+      @keyframes glitch-anim-1 {
+        0% { clip-path: inset(20% 0 80% 0); }
+        20% { clip-path: inset(60% 0 10% 0); }
+        40% { clip-path: inset(40% 0 50% 0); }
+        60% { clip-path: inset(80% 0 5% 0); }
+        80% { clip-path: inset(10% 0 70% 0); }
+        100% { clip-path: inset(30% 0 20% 0); }
+      }
+
+      @keyframes glitch-anim-2 {
+        0% { clip-path: inset(10% 0 60% 0); }
+        20% { clip-path: inset(80% 0 5% 0); }
+        40% { clip-path: inset(30% 0 20% 0); }
+        60% { clip-path: inset(70% 0 10% 0); }
+        80% { clip-path: inset(20% 0 50% 0); }
+        100% { clip-path: inset(50% 0 30% 0); }
+      }
+
+      ::-webkit-scrollbar {
+        width: 20px;
+      }
+
+      ::-webkit-scrollbar-track {
+        background: #cccccc;
+        border-left: 4px solid #1b1b1b;
+      }
+
+      ::-webkit-scrollbar-thumb {
+        background: #106e00;
+        border: 4px solid #1b1b1b;
+      }
+    </style>
+  </head>
+  <body class="font-body-md text-on-surface min-h-screen flex flex-col md:flex-row">
+    <header class="md:hidden bg-background font-headline-lg-mobile text-headline-lg-mobile uppercase docked full-width top-0 border-heavy border-on-surface border-b-border-heavy bg-background shadow-[10px_10px_0px_0px_rgba(0,0,0,1)] flex justify-between items-center w-full px-shadow-offset py-4 z-50 fixed">
+      <div class="font-label-mono text-label-mono bg-on-surface text-surface px-2 py-1 uppercase">LOCAL CONNECTION WATCH</div>
+      <div class="flex gap-4">
+        <span class="material-symbols-outlined font-bold underline decoration-border-thick text-primary">sensors</span>
+        <span class="material-symbols-outlined text-on-surface opacity-70">history</span>
+      </div>
+    </header>
+
+    <main class="flex-1 pt-24 md:pt-0 p-4 md:p-gutter-asym relative z-10">
+      <div class="absolute inset-0 pointer-events-none z-[-1]">
+        <div class="h-full w-[1px] bg-on-surface opacity-20 absolute left-[20%]"></div>
+        <div class="h-full w-[1px] bg-on-surface opacity-20 absolute left-[80%]"></div>
+        <div class="w-full h-[1px] bg-on-surface opacity-20 absolute top-[30%]"></div>
+        <div class="w-full h-[1px] bg-on-surface opacity-20 absolute top-[70%]"></div>
+      </div>
+
+      <div class="max-w-5xl mx-auto flex flex-col gap-margin-raw relative">
+        <section class="w-full brutal-border brutal-shadow relative -rotate-1 mt-4 md:mt-10 overflow-hidden" id="status-container" aria-live="polite">
+          <div class="absolute inset-0 opacity-10 pointer-events-none" style="background-image: repeating-linear-gradient(45deg, #000 0, #000 2px, transparent 2px, transparent 8px);"></div>
+          <div class="p-8 md:p-12 flex flex-col items-center justify-center min-h-[300px]">
+            <div class="font-label-mono text-label-mono bg-on-surface text-surface px-2 py-1 uppercase absolute top-4 left-4 z-10 border-2 border-on-surface">
+              STATUS: RAW_SOCKET
+              <span id="statusIndicator" class="status-dot ml-2 align-middle"></span>
+            </div>
+            <h1 class="font-display-xl text-display-xl text-on-surface glitch-text z-10 text-center w-full break-words" data-text="CHECKING" id="statusValue">CHECKING</h1>
+            <div class="mt-8 flex flex-col md:flex-row gap-4 w-full justify-between items-center border-t-4 border-on-surface pt-4 z-10">
+              <div class="flex flex-col">
+                <span class="font-label-mono text-xs opacity-70">DETEKSI</span>
+                <span class="font-bold font-label-mono" id="modeValue">navigator.onLine + ping</span>
+              </div>
+              <div class="flex flex-col text-right">
+                <span class="font-label-mono text-xs opacity-70">TERAKHIR BERUBAH</span>
+                <span class="font-bold font-label-mono text-xl" id="lastChangeValue">-</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-margin-raw">
+          <section class="lg:col-span-7 bg-surface-container-lowest brutal-border brutal-shadow p-6 relative rotate-1 z-20 outage-dim">
+            <div class="font-label-mono text-label-mono bg-secondary text-on-secondary px-2 py-1 uppercase absolute -top-4 -right-4 border-4 border-on-surface rotate-6 shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">SYS_CONFIG</div>
+            <div class="flex flex-col gap-6 mt-4">
+              <div class="flex justify-between items-center border-b-2 border-on-surface pb-4">
+                <div>
+                  <h3 class="font-bold text-xl uppercase">Suara Notifikasi</h3>
+                  <p class="font-label-mono text-sm opacity-70">Aktifkan suara saat status berubah.</p>
+                </div>
+                <label class="relative inline-flex items-center cursor-pointer brutal-border bg-tertiary-container p-1 shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">
+                  <input checked class="sr-only peer" type="checkbox" id="soundToggle">
+                  <div class="w-14 h-7 bg-surface-variant peer-focus:outline-none rounded-none peer-checked:after:translate-x-full peer-checked:after:border-on-surface after:content-[''] after:absolute after:top-[4px] after:left-[4px] after:bg-white after:border-on-surface after:border-2 after:h-6 after:w-6 after:transition-all peer-checked:bg-primary-container"></div>
+                </label>
+              </div>
+
+              <div class="border-b-2 border-on-surface pb-4">
+                <h3 class="font-bold uppercase mb-2">Volume</h3>
+                <input class="w-full h-4 bg-tertiary-container brutal-border appearance-none cursor-pointer" id="volumeRange" max="1" min="0" step="0.05" type="range" value="0.8">
+              </div>
+
+              <div class="flex flex-col gap-4 border-b-2 border-on-surface pb-4">
+                <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-primary-fixed-dim bg-opacity-20 p-2 border-l-4 border-primary">
+                  <div>
+                    <h4 class="font-bold uppercase">Audio Online</h4>
+                    <p class="font-label-mono text-xs opacity-70">Pilih file suara saat koneksi online.</p>
+                  </div>
+                  <div class="flex items-center gap-2 w-full md:w-auto">
+                    <input type="file" id="onlineFile" class="sr-only" accept="audio/*">
+                    <label for="onlineFile" class="bg-surface text-on-surface brutal-border px-3 py-1 font-label-mono text-sm hover:bg-primary-container transition-colors brutal-shadow-hover whitespace-nowrap">Pilih File</label>
+                    <span id="onlineFileName" class="font-label-mono text-xs truncate max-w-[150px]" title="Belum dipilih">Belum dipilih</span>
+                  </div>
+                </div>
+                <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-secondary-fixed-dim bg-opacity-20 p-2 border-l-4 border-secondary">
+                  <div>
+                    <h4 class="font-bold uppercase">Audio Offline</h4>
+                    <p class="font-label-mono text-xs opacity-70">Pilih file suara saat koneksi offline.</p>
+                  </div>
+                  <div class="flex items-center gap-2 w-full md:w-auto">
+                    <input type="file" id="offlineFile" class="sr-only" accept="audio/*">
+                    <label for="offlineFile" class="bg-surface text-on-surface brutal-border px-3 py-1 font-label-mono text-sm hover:bg-secondary-fixed transition-colors brutal-shadow-hover whitespace-nowrap">Pilih File</label>
+                    <span id="offlineFileName" class="font-label-mono text-xs truncate max-w-[150px]" title="Belum dipilih">Belum dipilih</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="flex flex-col sm:flex-row gap-4 pt-2">
+                <button id="testOnlineBtn" class="flex-1 bg-secondary text-on-secondary brutal-border brutal-shadow brutal-shadow-hover brutal-shadow-active font-bold py-4 uppercase text-center transition-transform">
+                  Tes Suara Online
+                </button>
+                <button id="testOfflineBtn" class="flex-1 bg-primary-container text-on-primary-container brutal-border brutal-shadow brutal-shadow-hover brutal-shadow-active font-bold py-4 uppercase text-center transition-transform">
+                  Tes Suara Offline
+                </button>
+              </div>
+              <p class="font-label-mono text-xs opacity-50 text-center mt-2">Jika file audio belum dipilih, aplikasi memakai suara default.</p>
+            </div>
+          </section>
+
+          <section class="lg:col-span-5 flex flex-col gap-4 z-10 -ml-4 md:ml-0 -mt-8 md:mt-0 relative top-10 outage-dim">
+            <div class="bg-surface-container brutal-border p-4 flex justify-between items-center shadow-[6px_6px_0px_0px_rgba(0,0,0,1)]">
+              <h2 class="font-headline-lg-mobile text-xl uppercase tracking-tighter">Riwayat Status</h2>
+              <button id="clearLogBtn" class="font-label-mono text-xs border-2 border-on-surface px-2 py-1 hover:bg-error hover:text-on-error transition-colors">BERSIHKAN</button>
+            </div>
+            <div class="bg-surface-container-lowest brutal-border shadow-[10px_10px_0px_0px_rgba(0,0,0,1)] overflow-hidden">
+              <table class="w-full text-left font-label-mono text-sm">
+                <tbody id="logList" class="divide-y-2 divide-on-surface"></tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+
+        <div class="bg-on-surface text-primary-container font-label-mono text-xs p-4 brutal-border w-full overflow-x-auto mt-8 mb-20 whitespace-pre outage-dim">
+&gt; SYSTEM LOG: INITIATING WATCHER
+&gt; LISTENING ON PORT 8080...
+&gt; NAVIGATOR STATUS: POLLING
+&gt; [WARNING] LATENCY SPIKE DETECTED (450ms)
+&gt; AWAITING FURTHER INSTRUCTIONS_
+        </div>
+      </div>
+    </main>
+
+    <nav class="md:hidden flex justify-around items-center w-full px-4 py-3 bg-surface-container font-label-mono text-label-mono docked full-width bottom-0 z-50 fixed border-t-4 border-on-surface outage-dim">
+      <a class="flex flex-col items-center gap-1 text-on-surface-variant hover:bg-primary-container hover:text-on-primary-container p-2 brutal-border" href="#">
+        <span class="material-symbols-outlined">monitor_heart</span>
+      </a>
+      <a class="flex flex-col items-center gap-1 bg-secondary text-on-secondary border-heavy border-on-surface -translate-y-2 brutal-border brutal-shadow font-bold p-3" href="#">
+        <span class="material-symbols-outlined">settings_input_component</span>
+      </a>
+      <a class="flex flex-col items-center gap-1 text-on-surface-variant hover:bg-primary-container hover:text-on-primary-container p-2 brutal-border" href="#">
+        <span class="material-symbols-outlined">list_alt</span>
+      </a>
+    </nav>
+
+    <script>
+      const statusEl = document.getElementById("statusValue");
+      if (statusEl) {
+        setInterval(() => {
+          if (Math.random() > 0.95) {
+            statusEl.style.opacity = "0.5";
+            setTimeout(() => {
+              statusEl.style.opacity = "1";
+            }, 100);
+          }
+        }, 500);
+      }
+    </script>
+    <script src="app.js"></script>
+  </body>
+</html>
