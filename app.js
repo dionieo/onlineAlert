@@ -16,6 +16,7 @@ const logList = document.getElementById("logList");
 const testOnlineBtn = document.getElementById("testOnlineBtn");
 const testOfflineBtn = document.getElementById("testOfflineBtn");
 const clearLogBtn = document.getElementById("clearLogBtn");
+const appFavicon = document.getElementById("appFavicon");
 
 const sounds = {
   online: new Audio(),
@@ -53,6 +54,12 @@ const statusHeadline = {
   unknown: "CHECKING",
 };
 
+const faviconByStatus = {
+  online: "online.png",
+  offline: "offline.png",
+  unknown: "online.png",
+};
+
 document.addEventListener(
   "click",
   () => {
@@ -86,6 +93,9 @@ function updateStatusUI(status) {
   document.body.dataset.status = status === "unknown" ? "" : status;
   statusIndicator.setAttribute("data-status", status);
   lastChangeValue.textContent = formatTime(lastChange);
+  if (appFavicon) {
+    appFavicon.href = faviconByStatus[status] || faviconByStatus.unknown;
+  }
 }
 
 function addLogEntry(status, detail) {
