@@ -29,6 +29,18 @@ const soundUrls = {
 };
 
 const storagePrefix = "onlineAlert_audio_";
+const faviconStoragePrefix = "onlineAlert_favicon_";
+
+const faviconByStatus = {
+  online: "online.png",
+  offline: "offline.png",
+  unknown: "online.png",
+};
+
+const faviconCache = {
+  online: null,
+  offline: null,
+};
 
 let audioContext = null;
 let currentVolume = Number(volumeRange.value);
@@ -52,12 +64,6 @@ const statusHeadline = {
   online: "ONLINE",
   offline: "OFFLINE",
   unknown: "CHECKING",
-};
-
-const faviconByStatus = {
-  online: "online.png",
-  offline: "offline.png",
-  unknown: "online.png",
 };
 
 document.addEventListener(
@@ -86,6 +92,81 @@ function formatTime(value) {
   }).format(value);
 }
 
+function getFaviconStorageKey(status) {
+  return `${faviconStoragePrefix}${status}`;
+}
+
+function restoreFavicon(status) {
+  try {
+    const dataUrl = localStorage.getItem(getFaviconStorageKey(status));
+    if (dataUrl) {
+      faviconCache[status] = dataUrl;
+    }
+  } catch (error) {
+    // Ignore storage errors.
+  }
+}
+
+function persistFavicon(status, dataUrl) {
+  if (!dataUrl) {
+    return;
+  }
+  try {
+    localStorage.setItem(getFaviconStorageKey(status), dataUrl);
+  } catch (error) {
+    // Ignore storage errors.
+  }
+}
+
+async function cacheFavicon(status, url) {
+  if (!url || faviconCache[status]) {
+    return;
+  }
+  try {
+    const response = await fetch(url, { cache: "force-cache" });
+    if (!response.ok) {
+      return;
+    }
+    const blob = await response.blob();
+    const dataUrl = await new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result);
+      reader.onerror = () => reject(new Error("favicon read failed"));
+      reader.readAsDataURL(blob);
+    });
+    faviconCache[status] = dataUrl;
+    persistFavicon(status, dataUrl);
+  } catch (error) {
+    // Ignore cache errors.
+  }
+}
+
+function preloadFavicons() {
+  cacheFavicon("online", faviconByStatus.online);
+  cacheFavicon("offline", faviconByStatus.offline);
+}
+
+function getFaviconHref(status) {
+  const normalized = status === "offline" ? "offline" : "online";
+  return faviconCache[normalized] || faviconByStatus[status] || faviconByStatus.unknown;
+}
+
+function applyFavicon(status) {
+  if (!appFavicon) {
+    return;
+  }
+  const nextHref = getFaviconHref(status);
+  if (appFavicon.getAttribute("href") === nextHref) {
+    return;
+  }
+  appFavicon.setAttribute("href", nextHref);
+  const parent = appFavicon.parentNode;
+  if (parent) {
+    parent.removeChild(appFavicon);
+    parent.appendChild(appFavicon);
+  }
+}
+
 function updateStatusUI(status) {
   const headline = statusHeadline[status] || statusHeadline.unknown;
   statusValue.textContent = headline;
@@ -93,9 +174,7 @@ function updateStatusUI(status) {
   document.body.dataset.status = status === "unknown" ? "" : status;
   statusIndicator.setAttribute("data-status", status);
   lastChangeValue.textContent = formatTime(lastChange);
-  if (appFavicon) {
-    appFavicon.href = faviconByStatus[status] || faviconByStatus.unknown;
-  }
+  applyFavicon(status);
 }
 
 function addLogEntry(status, detail) {
@@ -303,6 +382,11 @@ async function checkStatus(trigger) {
 
 function init() {
   modeValue.textContent = pingUrl ? "navigator.onLine + ping" : "navigator.onLine";
+
+  restoreFavicon("online");
+  restoreFavicon("offline");
+  preloadFavicons();
+
   updateStatusUI("unknown");
   setVolume(Number(volumeRange.value));
 
